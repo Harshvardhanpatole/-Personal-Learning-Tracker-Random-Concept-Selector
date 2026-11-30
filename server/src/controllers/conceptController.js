@@ -1,6 +1,7 @@
 import { pool } from '../config/db.js';
 import { findOwnedProject } from './projectController.js';
 import { ApiError, asyncHandler, stringValue } from '../utils/http.js';
+import { validateBulkConceptNames } from '../utils/concepts.js';
 
 export const listConcepts = asyncHandler(async (req, res) => {
   await findOwnedProject(req.params.id, req.user.id);
@@ -19,6 +20,27 @@ export const createConcept = asyncHandler(async (req, res) => {
     if (error.code === '23505') throw new ApiError(409, 'This concept already exists in the project.');
     throw error;
   }
+});
+
+export const bulkCreateConcepts = asyncHandler(async (req, res) => {
+  const names = validateBulkConceptNames(req.body?.concepts);
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const project = await findOwnedProject(req.params.id, req.user.id, client);
+    await client.query('SELECT id FROM projects WHERE id = $1 FOR UPDATE', [project.id]);
+    const { rows } = await client.query(`INSERT INTO concepts (project_id, name, status)
+      SELECT $1, input.name, 'PENDING' FROM unnest($2::text[]) AS input(name)
+      ON CONFLICT (project_id, (LOWER(name))) DO NOTHING
+      RETURNING id, project_id, name, status, created_at, completed_at`, [project.id, names]);
+    if (rows.length) await client.query('UPDATE projects SET updated_at = NOW() WHERE id = $1', [project.id]);
+    await client.query('COMMIT');
+    res.status(201).json({ concepts: rows, added: rows.length, skipped: names.length - rows.length });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
 });
 
 export const deleteConcept = asyncHandler(async (req, res) => {

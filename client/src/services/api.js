@@ -18,6 +18,7 @@ export const api = {
   deleteProject: (id) => request(`/api/projects/${id}`, { method: 'DELETE' }),
   concepts: (projectId) => request(`/api/projects/${projectId}/concepts`),
   createConcept: (projectId, payload) => request(`/api/projects/${projectId}/concepts`, { method: 'POST', body: JSON.stringify(payload) }),
+  bulkCreateConcepts: (projectId, payload) => request(`/api/projects/${projectId}/concepts/bulk`, { method: 'POST', body: JSON.stringify(payload) }),
   deleteConcept: (id) => request(`/api/concepts/${id}`, { method: 'DELETE' }),
   spin: (projectId) => request(`/api/projects/${projectId}/spin`, { method: 'POST' }),
   complete: (id) => request(`/api/concepts/${id}/complete`, { method: 'POST' }),

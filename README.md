@@ -6,6 +6,7 @@ A full-stack learning workspace for organizing projects, choosing a random next 
 
 - Cookie-based JWT authentication with HTTP-only cookies and bcrypt-compatible password hashing (`bcryptjs` was chosen because native `bcrypt` cannot install from this Windows path containing `&`).
 - Private, user-owned learning projects with create, edit, and delete actions.
+- Add concepts individually or paste up to 500 concepts at once, one per line; duplicates are skipped.
 - Pending concepts are case-insensitively unique inside a project and can be safely removed only while pending.
 - Animated text-based selector (not a wheel); the winning concept is chosen transactionally by PostgreSQL-backed API logic.
 - Independent current-learning state in every project, persisted in PostgreSQL.
@@ -72,7 +73,7 @@ server/
 | --- | --- |
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | Projects | `GET/POST /api/projects`, `GET/PUT/DELETE /api/projects/:id` |
-| Concepts | `GET/POST /api/projects/:id/concepts`, `DELETE /api/concepts/:id` |
+| Concepts | `GET/POST /api/projects/:id/concepts`, `POST /api/projects/:id/concepts/bulk`, `DELETE /api/concepts/:id` |
 | Learning | `POST /api/projects/:id/spin`, `POST /api/concepts/:id/complete` |
 
 All non-auth endpoints require a valid cookie and verify resource ownership on the server.
